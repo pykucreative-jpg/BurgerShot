@@ -2,7 +2,6 @@ import {ingestWebhookLog,ingestDismissalLog,trackActivityLog,processWebhookLogs,
 import {ingestCourseLog,processCourseLogs} from './course-wheel.js';
 import {previewRewards,rewardReport,payReward} from './rewards.js';
 import {badges} from './badges.js';
-import {tablet} from './tablet.js';
 import {bulkDismiss} from './bulk-dismiss.js';
 import {bingo} from './bingo.js';
 import {medicSets} from './medic-sets.js';
@@ -125,7 +124,6 @@ export function bot(db,client,svc,env){
  const destination=(kind,fallback,required=false)=>{const id=config.actionChannels[kind];if(!id&&required)throw new UserError('Kanał dla tego działania nie jest jeszcze skonfigurowany.');return id||fallback;};
  const publish=async(kind,payload,fallback,required=false)=>{const channel=await client.channels.fetch(destination(kind,fallback,required));const {art,...message}=payload;await channel.send({...message,allowedMentions:{parse:[]}});};
  const badgeGenerator=badges(db,client,svc,card);
- const staffTablet=tablet(db,svc,card,publish,destination);
  const bingoTickets=bingo(db,client,svc,card);
  const medicSetManager=medicSets(db,client,svc,card);
  const mechanicDelivery=mechanicDeliveries(db,svc);
@@ -365,7 +363,7 @@ export function bot(db,client,svc,env){
    }catch(err){await i.reply({flags:MessageFlags.Ephemeral,embeds:[card({title:'🎡 Panel kursów',description:err instanceof UserError?err.message:'Nie udało się sprawdzić konta. Spróbuj ponownie.'})]}).catch(()=>{});}
    return;
   }
-  if(i.customId?.startsWith('tablet:')){if(!i.inGuild()||i.guildId!==env.guildId)return;await staffTablet.handle(i);return;}
+  if(i.customId?.startsWith('tablet:')){if(!i.inGuild()||i.guildId!==env.guildId)return;await i.reply({flags:MessageFlags.Ephemeral,content:'Tablet zarządu nie jest już używany.'}).catch(()=>{});return;}
   if(i.isAutocomplete()){
    if(!i.inGuild()||i.guildId!==env.guildId||!['lista','zestawy','dostawy'].includes(i.commandName))return;
    try{await medicSetManager.autocomplete(i);}catch{await i.respond([]).catch(()=>{});}return;
@@ -512,7 +510,6 @@ export function bot(db,client,svc,env){
  });
  const optionalPanel=async(name,work)=>{try{await work();}catch(err){console.error(`Panel ${name}`,err.code||err.name);}};
  return {commands,setVisibility,repairMechanicProofLayouts,sendOneOffChatMessage,sendCompanyPartnershipAnnouncement,ensureDeliveryReminders,sendCompanyRules,consolidateCompanyRulesMessage,repairCompanyRulesGraphic,postDailyDeliveryRoster,syncCommands:async()=>{const hidden=(await db.q("SELECT value FROM bot_settings WHERE key='commands_hidden'")).rows[0]?.value==='true';await (await svc.guild()).commands.set(commands(hidden));},deliveries,panel:async()=>{
-  await optionalPanel('tablet zarządu',()=>staffTablet.panel(client));
   await optionalPanel('plakietek',()=>badgeGenerator.panel());
   if(config.legacyBusinessFeatures)await optionalPanel('kursów i nagród',()=>coursePanel());
   await optionalPanel('Bingo',()=>bingoTickets.panel());
