@@ -7,14 +7,13 @@ import {bulkDismiss} from './bulk-dismiss.js';
 import {bingo} from './bingo.js';
 import {medicSets} from './medic-sets.js';
 import {mechanicDeliveries} from './mechanic-deliveries.js';
-import {actionFiles,actionThumbnail} from './action-art.js';
 import {Client,GatewayIntentBits,Events,SlashCommandBuilder,EmbedBuilder,MessageFlags,escapeMarkdown,ActionRowBuilder,ButtonBuilder,ButtonStyle,StringSelectMenuBuilder} from 'discord.js';
 import {config,labels} from './config.js';
 import {UserError,parseLeaveDate,formatDate,text} from './domain.js';
 import {DateTime} from 'luxon';
 import {fileURLToPath} from 'node:url';
 export const makeClient=()=>new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMembers,GatewayIntentBits.GuildMessages,GatewayIntentBits.MessageContent],allowedMentions:{parse:[]}});
-const brandAvatar='https://raw.githubusercontent.com/pykucreative-jpg/BurgerShot/main/public/discord-avatar.jpg';
+const brandAvatar='https://raw.githubusercontent.com/pykucreative-jpg/BurgerShot/main/public/moore-club-logo.jpg';
 const companyRulesGraphicPath=fileURLToPath(new URL('../public/regulamin-firmy.jpg',import.meta.url));
 const mechanicCommand=()=>new SlashCommandBuilder().setName('mechanik').setDescription('🔧 Zapisz dostawę mechanika').setDMPermission(false)
  .addUserOption(option=>option.setName('dostarczyl').setDescription('Osoba dostarczająca').setRequired(true))
@@ -36,7 +35,7 @@ const taxiCommand=()=>new SlashCommandBuilder().setName('taxi').setDescription('
  .addStringOption(option=>option.setName('lodowka').setDescription('Miejsce dostawy').setRequired(true).addChoices({name:'🧊 Lodówka',value:'Lodówka'}))
  .addUserOption(option=>option.setName('pomagal').setDescription('Osoba pomagająca'));
 export const isImportantLog=log=>log.status==='failed'&&!['urlop','zdejmijurlop'].includes(log.category);
-export function card(result){const e=new EmbedBuilder().setColor(result.color||0xFF3B30).setAuthor({name:'BURGER SHOT • STAFF OFFICE'}).setTitle(result.title||'🍔 BurgerShot').setThumbnail(actionThumbnail(result.art)||brandAvatar).setFooter({text:'🍔 BurgerShot'});if(result.description)e.setDescription(result.description.slice(0,4000));if(result.fields)e.addFields(Object.entries(result.fields).map(([name,value])=>({name,value:String(value||'—').slice(0,1024),inline:false})));return e;}
+export function card(result){const e=new EmbedBuilder().setColor(result.color||0xD622BD).setAuthor({name:'MOORE CLUB • STAFF OFFICE'}).setTitle(result.title||'Moore Club').setThumbnail(brandAvatar).setFooter({text:'Moore Club'});if(result.description)e.setDescription(result.description.slice(0,4000));if(result.fields)e.addFields(Object.entries(result.fields).map(([name,value])=>({name,value:String(value||'—').slice(0,1024),inline:false})));return e;}
 const imageAttachment=attachment=>attachment&&(/\.(?:avif|gif|jpe?g|png|webp)$/i.test(attachment.name||'')||String(attachment.contentType||'').startsWith('image/'));
 const proofFile=proof=>{
  const extension=(String(proof?.name||'').match(/\.(?:avif|gif|jpe?g|png|webp)$/i)||['.png'])[0].toLowerCase();
@@ -66,6 +65,7 @@ export const deliveryReminderFor=message=>!message.author?.bot&&!message.webhook
 const deliveryReminderChannels={zestawy:'1558936138972930150',dostawy:'1502335541537145005',mechanik:'1564015815081070662',pd:'1566566813469376512',taxi:'1574095813129539584'};
 export const deliveryReminderAfterCommand=({commandName,channelId})=>deliveryReminderChannels[commandName]===String(channelId)?deliveryReminderTemplates[String(channelId)]||null:null;
 export const isCurrentDeliveryReminder=(message,content,botId)=>message?.author?.id===botId&&message.content===content;
+export const legacyBusinessCommands=new Set(['lista','zestawy','dostawy','mechanik','pd','taxi','kolo','info','ranking','reset','nagrody','wyplac']);
 export const companyPartnershipAnnouncement='Dzięki współpracy z EMS, LSC i PD rozwijamy BurgerShot oraz zapewniamy ekipie dodatkowe korzyści. 🍔\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**🚑 EMS × BurgerShot**__\n\n• Dostarczamy **100 zestawów dziennie**.\n• Darmowe leczenie u Basi.\n• U pozostałych medyków płacimy tylko **5% kosztów leczenia**.\n• Tańsze apteczki dla firmy.\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**🚗 LSC × BurgerShot**__\n\n• Dostarczamy **210 zestawów tygodniowo**\n*(30 zestawów dziennie).*\n• Otrzymujemy zniżki na FT.\n• Dostęp do dodatków i udogodnień dla pojazdów.\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**🚓 PD × BurgerShot**__\n\n• Dostarczamy **100 zestawów dziennie**.\n• PD opłaca zamówienia.\n• Środki przeznaczamy na konkursy i nagrody dla pracowników.\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**Dzięki tym współpracom możemy dalej rozwijać firmę i organizować więcej nagród dla całej ekipy.**__ ❤️\n\n**Dziękujemy za zaangażowanie!**';
 export const companyPartnershipMessage=()=>({embeds:[card({title:'📢 WSPÓŁPRACE FIRMOWE',description:companyPartnershipAnnouncement})],allowedMentions:{parse:[]}});
 export const companyRulesFields=[
@@ -87,7 +87,7 @@ export function commands(hidden=false){
  const result=builtInCommands(hidden);
  const option=result.find(command=>command.name==='urlop')?.options?.find(item=>item.name==='do_kiedy');
  if(option){option.required=false;option.description='Opcjonalnie — DD.MM, bieżący rok';}
- return result;
+ return result.filter(command=>config.legacyBusinessFeatures||!legacyBusinessCommands.has(command.name));
 }
 export function bot(db,client,svc,env){
  let processingIncoming=false,incomingAgain=false;
@@ -111,18 +111,19 @@ export function bot(db,client,svc,env){
  client.on(Events.MessageCreate,m=>{
   ingestIncoming(m).catch(err=>console.error('Obsługa nowego logu',err.code||err.name));
   if(shouldSendLeaveTemplate(m))m.channel.send({content:leaveTemplate,allowedMentions:{parse:[]}}).catch(err=>console.error('Nie wysłano wzoru urlopu',err.code||err.name));
-  if(shouldSendOnboardingTemplate(m))m.channel.send(onboardingMessage()).catch(err=>console.error('Nie wysłano instrukcji startowej',err.code||err.name));
-  const deliveryReminder=deliveryReminderFor(m);
+  if(config.legacyBusinessFeatures&&shouldSendOnboardingTemplate(m))m.channel.send(onboardingMessage()).catch(err=>console.error('Nie wysłano instrukcji startowej',err.code||err.name));
+  const deliveryReminder=config.legacyBusinessFeatures?deliveryReminderFor(m):null;
   if(deliveryReminder)m.channel.send({content:deliveryReminder,allowedMentions:{parse:[]}}).catch(err=>console.error('Nie wysłano przypomnienia dostawy',err.code||err.name));
  });
  const sendDeliveryReminderAfterCommand=async interaction=>{
+  if(!config.legacyBusinessFeatures)return;
   const reminder=deliveryReminderAfterCommand(interaction);
   if(!reminder||!interaction.channel?.isTextBased?.())return;
   try{await interaction.channel.send({content:reminder,allowedMentions:{parse:[]}});}catch(err){console.error('Nie wysłano przypomnienia po komendzie dostawy',err.code||err.name);}
  };
  client.on(Events.MessageUpdate,(_,m)=>{if(!m.partial)ingestIncoming(m).catch(err=>console.error('Obsługa aktualizacji logu',err.code||err.name));});
  const destination=(kind,fallback,required=false)=>{const id=config.actionChannels[kind];if(!id&&required)throw new UserError('Kanał dla tego działania nie jest jeszcze skonfigurowany.');return id||fallback;};
- const publish=async(kind,payload,fallback,required=false)=>{const channel=await client.channels.fetch(destination(kind,fallback,required));const {art,...message}=payload;await channel.send({...message,files:actionFiles(art),allowedMentions:{parse:[]}});};
+ const publish=async(kind,payload,fallback,required=false)=>{const channel=await client.channels.fetch(destination(kind,fallback,required));const {art,...message}=payload;await channel.send({...message,allowedMentions:{parse:[]}});};
  const badgeGenerator=badges(db,client,svc,card);
  const staffTablet=tablet(db,svc,card,publish,destination);
  const bingoTickets=bingo(db,client,svc,card);
@@ -294,15 +295,17 @@ export function bot(db,client,svc,env){
          const outcome=l.status==='success'?'✅ Wykonano':l.status==='noop'?'ℹ️ Bez zmian':`⚠️ ${result.error||'Nie ukończono'}`;
          const actor=l.actor_name?.startsWith('Automatycznie')?'🤖 Automatycznie':`👤 <@${l.actor_id}>`;
          const description=[subject,l.reason&&`💬 ${escapeMarkdown(l.reason)}`,detail&&`↳ ${escapeMarkdown(detail)}`,`${outcome} · ${actor} · ${formatDate(l.created_at)}`].filter(Boolean).join('\n');
-         await ch.send({content:`<@${config.errorAdmin}>`,embeds:[card({title:labels[l.category]||'📋 Historia',description,art:result.art})],files:actionFiles(result.art),allowedMentions:{users:[config.errorAdmin],parse:[]}});
+         await ch.send({content:`<@${config.errorAdmin}>`,embeds:[card({title:labels[l.category]||'📋 Historia',description,art:result.art})],allowedMentions:{users:[config.errorAdmin],parse:[]}});
         await db.q('UPDATE logs SET delivered=true WHERE id=$1',[l.id]);
       } catch(err) { console.error('Nie wysłano logu',l.id,err.code||err.name); break; }
     }
-    const pending=(await db.q('SELECT * FROM notifications WHERE delivered=false ORDER BY id LIMIT 25')).rows;
+    const pending=(await db.q(`SELECT * FROM notifications WHERE delivered=false
+      AND ($1::boolean OR (reward_cutoff IS NULL AND NOT (channel_id=$2 AND title='🍔 EKIPA BURGERSHOT — CZAS NA KURSY!') AND NOT (channel_id=ANY($3::text[]))))
+      ORDER BY id LIMIT 25`,[Boolean(config.legacyBusinessFeatures),config.courseChannel,[config.medicSetsChannel,config.medicListChannel,config.deliveriesChannel,config.taxiDeliveriesChannel,'1564015815081070662','1566566813469376512']])).rows;
     for(const n of pending) {
       try {
         const channel=await client.channels.fetch(n.channel_id);
-        const payload=n.reward_cutoff?await rewardMessage(n.reward_cutoff,n.reward_page,n.title):{embeds:[card({title:n.title,description:n.body,art:n.art})],files:actionFiles(n.art),components:[]};
+        const payload=n.reward_cutoff?await rewardMessage(n.reward_cutoff,n.reward_page,n.title):{embeds:[card({title:n.title,description:n.body,art:n.art})],components:[]};
         const isErrorChannel=n.channel_id===config.logs&&/błąd|nie wykonano|nie zapisano/i.test(n.title||'');
         const isCourseReminder=n.channel_id===config.courseChannel&&n.title==='🍔 EKIPA BURGERSHOT — CZAS NA KURSY!';
         const mentions=[...new Set([n.role_id&&!isCourseReminder?`<@&${n.role_id}>`:null,n.user_id?`<@${n.user_id}>`:null,isErrorChannel?`<@${config.errorAdmin}>`:null].filter(Boolean))];
@@ -325,6 +328,8 @@ export function bot(db,client,svc,env){
   });
  }
  client.on(Events.InteractionCreate,async i=>{
+  if(!config.legacyBusinessFeatures&&i.inGuild?.()&&i.guildId===env.guildId&&i.isAutocomplete?.()&&legacyBusinessCommands.has(i.commandName)){await i.respond([]).catch(()=>{});return;}
+  if(!config.legacyBusinessFeatures&&i.inGuild?.()&&i.guildId===env.guildId&&((i.isChatInputCommand?.()&&legacyBusinessCommands.has(i.commandName))||i.customId?.startsWith('course:')||i.customId?.startsWith('rewards:'))){await i.reply({flags:MessageFlags.Ephemeral,content:'Ta funkcja jest tymczasowo niedostępna podczas zmiany firmy.'}).catch(()=>{});return;}
   if(i.customId?.startsWith('rewards:pay:')){
    if(!i.inGuild()||i.guildId!==env.guildId)return;
    try{
@@ -367,7 +372,7 @@ export function bot(db,client,svc,env){
   }
   if(!i.isChatInputCommand())return;
   try{
-   if(!i.inGuild()||i.guildId!==env.guildId)throw new UserError('Użyj komendy na serwerze BurgerShot.');
+   if(!i.inGuild()||i.guildId!==env.guildId)throw new UserError('Użyj komendy na serwerze Moore Club.');
    if(i.commandName==='kolo'){
     const result=await svc.spinWheel(i.user.id);
      await i.reply({flags:MessageFlags.Ephemeral,embeds:[card({title:'🎡 TWOJE KOŁO NAGRÓD',description:`Zakręcono kołem…\n\n🎁 **${result.prize}**\n\nNagrody wypłaca Zarząd w niedzielę. Ten wynik widzisz tylko Ty.`,fields:{'📚 Ukończone kursy':String(result.courses),'🎟️ Pozostałe losowania':String(result.spins),'🍔 Status':result.staff?'Zarząd':'Firma DC'}})]});return;
@@ -497,21 +502,21 @@ export function bot(db,client,svc,env){
     const results=await bulkDismiss(svc,{people:i.options.getString('osoby',true),reason,actorId:i.user.id,channelId:destination(i.commandName,i.channelId),requestId:i.id});
     const lines=results.map(r=>r.ok?'✅ <@'+r.id+'> — zwolniono':'❌ <@'+r.id+'> — '+escapeMarkdown(r.error.slice(0,100)));
     const payload={art:'zwolnij',embeds:[card({art:'zwolnij',title:'📋 Podsumowanie zwolnień',description:lines.join('\n'),fields:{'💬 Powód':reason,'👤 Wykonał(a)':'<@'+i.user.id+'>','📊 Wynik':results.filter(r=>r.ok).length+' / '+results.length+' zwolnionych'}})],allowedMentions:{parse:[]}};
-    try{await publish(i.commandName,payload,i.channelId);await i.deleteReply().catch(err=>console.error('Usunięcie potwierdzenia',err.code||err.name));}catch{const {art,...reply}=payload;await i.editReply({...reply,files:actionFiles(art)});}return;
+    try{await publish(i.commandName,payload,i.channelId);await i.deleteReply().catch(err=>console.error('Usunięcie potwierdzenia',err.code||err.name));}catch{const {art,...reply}=payload;await i.editReply(reply);}return;
    }
    const target=i.options.getUser('osoba',true);
    const leaveEnd=i.options.getString('do_kiedy');
    const result=await svc.run({kind:i.commandName,actorId:i.user.id,targetId:target.id,reason:i.options.getString('powod')||'',channelId:i.channelId,requestId:i.id,icName:i.options.getString('imie_i_nazwisko_ic'),endsAt:i.commandName==='urlop'&&leaveEnd?parseLeaveDate(leaveEnd,{end:true}):undefined});
-   try{await publish(i.commandName,{art:result.art,embeds:[card(result)]},i.channelId);await i.deleteReply().catch(err=>console.error('Usunięcie potwierdzenia',err.code||err.name));}catch{await i.editReply({embeds:[card(result)],files:actionFiles(result.art),content:'Działanie zapisano, ale nie udało się wysłać wiadomości na kanał.'});}
+   try{await publish(i.commandName,{art:result.art,embeds:[card(result)]},i.channelId);await i.deleteReply().catch(err=>console.error('Usunięcie potwierdzenia',err.code||err.name));}catch{await i.editReply({embeds:[card(result)],content:'Działanie zapisano, ale nie udało się wysłać wiadomości na kanał.'});}
   }catch(err){console.error('Obsługa komendy',err.code||err.name);const payload={embeds:[card({title:'🍔 Nie udało się wykonać działania',description:err instanceof UserError?err.message:'Sprawdź uprawnienia bota. Działanie może być częściowo wykonane — sprawdź logi.'})]};try{if(i.deferred||i.replied)await i.editReply(payload);else await i.reply({...payload,flags:MessageFlags.Ephemeral});}catch{}}
  });
  const optionalPanel=async(name,work)=>{try{await work();}catch(err){console.error(`Panel ${name}`,err.code||err.name);}};
  return {commands,setVisibility,repairMechanicProofLayouts,sendOneOffChatMessage,sendCompanyPartnershipAnnouncement,ensureDeliveryReminders,sendCompanyRules,consolidateCompanyRulesMessage,repairCompanyRulesGraphic,postDailyDeliveryRoster,syncCommands:async()=>{const hidden=(await db.q("SELECT value FROM bot_settings WHERE key='commands_hidden'")).rows[0]?.value==='true';await (await svc.guild()).commands.set(commands(hidden));},deliveries,panel:async()=>{
   await optionalPanel('tablet zarządu',()=>staffTablet.panel(client));
   await optionalPanel('plakietek',()=>badgeGenerator.panel());
-  await optionalPanel('kursów i nagród',()=>coursePanel());
+  if(config.legacyBusinessFeatures)await optionalPanel('kursów i nagród',()=>coursePanel());
   await optionalPanel('Bingo',()=>bingoTickets.panel());
-  await optionalPanel('lista medyków',()=>medicSetManager.panel());
+  if(config.legacyBusinessFeatures)await optionalPanel('lista medyków',()=>medicSetManager.panel());
   await optionalPanel('instrukcji startowej',()=>suppressOnboardingInviteEmbeds());
  }};
 }

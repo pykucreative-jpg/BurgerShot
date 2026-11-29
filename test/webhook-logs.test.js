@@ -5,9 +5,9 @@ import {readFile} from 'node:fs/promises';
 import {parseWebhookLog,parseDismissalLog,parseActivityLog,webhookNotice,ingestWebhookLog,ingestDismissalLog,trackActivityLog,sourceChannel,dismissalSourceChannel,activitySourceChannel,matchEmployee,matchBestEmployee,processWebhookLogs,silentLeaveFailure} from '../src/webhook-logs.js';
 const title='BURGERSHOT - Zmiana stopnia';
 test('rozpoznaje cztery formaty i odróżnia awans od degradacji',()=>{
- const promotion=parseWebhookLog(title,'**Abdul Grushinski** zmienił(a) stopień pracownika **Harry Correa** z **Pracownik** na **Starszy Pracownik**.');
+ const promotion=parseWebhookLog(title,'**Abdul Grushinski** zmienił(a) stopień pracownika **Harry Correa** z **Kelner** na **Starszy kelner**.');
  assert.equal(promotion.kind,'awans');assert.equal(promotion.person,'Harry Correa');assert.match(webhookNotice(promotion).body,/Wyrobienie normy awansowej/);assert.equal(webhookNotice(promotion).art,undefined);
- const demotion=parseWebhookLog(title,'Sonic Savage zmienił(a) stopień pracownika Harry Correa\nz Starszy Pracownik na Pracownik.');
+ const demotion=parseWebhookLog(title,'Sonic Savage zmienił(a) stopień pracownika Harry Correa\nz Starszy kelner na Kelner.');
  assert.equal(demotion.kind,'degrad');assert.match(webhookNotice(demotion).body,/Brak wyrobionej normy/);
  const leave=parseWebhookLog('BURGERSHOT - Urlop pracownika','Ashe Moore wysłał(a) na urlop pracownika Basile Savage (bezterminowo).');assert.equal(leave.person,'Basile Savage');assert.equal(webhookNotice(leave).channel,'1502336468016828567');assert.equal(webhookNotice(leave).art,'urlop');
  const timedLeave=parseWebhookLog('BURGERSHOT - Urlop pracownika','Sonic Savage wysłał(a) na urlop pracownika Tekashi Rocket (od 2026-10-04 14:00 do 2026-10-07 14:00).');assert.equal(timedLeave.startsAt,'2026-10-04T12:00:00.000Z');assert.equal(timedLeave.endsAt,'2026-10-07T12:00:00.000Z');assert.match(webhookNotice(timedLeave).body,/07.10.2026 14:00/);
@@ -15,7 +15,7 @@ test('rozpoznaje cztery formaty i odróżnia awans od degradacji',()=>{
  const reset=parseWebhookLog('BURGERSHOT - Zerowanie kursów (wszyscy)','Ashe Moore wyzerował(a) kursy tygodniowe 39 pracownikom (łącznie 1415 kursów).');assert.deepEqual(reset,{kind:'reset-kursy',actor:'Ashe Moore',employees:39,courses:1415});
  assert.equal(parseWebhookLog(title,'A zmienił(a) stopień pracownika B z Szefowa na Nieznany.'),null);
  assert.deepEqual(parseWebhookLog(title,'A zmienił(a) stopień pracownika B z Menadżer na Zastępca szefa.'),{kind:'awans',actor:'A',person:'B',before:'Menadżer',after:'Zastępca szefa'});
- assert.equal(parseWebhookLog(title,'A zmienił(a) stopień pracownika B z Pracownik na Pracownik.'),null);
+ assert.equal(parseWebhookLog(title,'A zmienił(a) stopień pracownika B z Kelner na Kelner.'),null);
 });
 
 test('log zerowania kursów uruchamia reset bez szukania pracownika ani powiadomienia',async t=>{
@@ -29,7 +29,7 @@ test('log zerowania kursów uruchamia reset bez szukania pracownika ani powiadom
 test('tylko webhook na źródle; trwała deduplikacja i brak zmian kadrowych',async t=>{
  const pg=new PGlite();t.after(()=>pg.close());await pg.exec(await readFile(new URL('../src/schema.sql',import.meta.url),'utf8'));
  const db={transaction:fn=>pg.transaction(tx=>fn({query:(s,p)=>tx.query(s,p)}))};
- const m={id:'123',guildId:'guild',channelId:sourceChannel,webhookId:'webhook',embeds:[{title,description:'A zmienił(a) stopień pracownika B z Pracownik na Starszy Pracownik.'}]};
+ const m={id:'123',guildId:'guild',channelId:sourceChannel,webhookId:'webhook',embeds:[{title,description:'A zmienił(a) stopień pracownika B z Kelner na Starszy kelner.'}]};
  assert.equal(await ingestWebhookLog(db,{...m,webhookId:null},'guild'),false);assert.equal(await ingestWebhookLog(db,{...m,channelId:'other'},'guild'),false);
  assert.equal(await ingestWebhookLog(db,m,'guild'),true);assert.equal(await ingestWebhookLog(db,m,'guild'),false);
  assert.equal((await pg.query('SELECT * FROM notifications')).rows.length,0);assert.equal((await pg.query('SELECT status FROM imported_webhook_logs')).rows[0].status,'pending');
@@ -92,7 +92,7 @@ test('błędy urlopu nie tworzą wpisu alarmowego na logach',()=>{
 test('kolejka wykonuje raz, oznacza osobę i zatrzymuje niejednoznaczne logi',async t=>{
  const pg=new PGlite();t.after(()=>pg.close());await pg.exec(await readFile(new URL('../src/schema.sql',import.meta.url),'utf8'));
  const db={q:(s,p)=>pg.query(s,p),lock:async(k,fn)=>fn(),transaction:fn=>pg.transaction(tx=>fn({query:(s,p)=>tx.query(s,p)}))};
- const m={id:'567',guildId:'guild',channelId:sourceChannel,webhookId:'hook',embeds:[{title,description:'Sonic Savage zmienił(a) stopień pracownika Jan Kowalski z Pracownik na Starszy Pracownik.'}]};
+ const m={id:'567',guildId:'guild',channelId:sourceChannel,webhookId:'hook',embeds:[{title,description:'Sonic Savage zmienił(a) stopień pracownika Jan Kowalski z Kelner na Starszy kelner.'}]};
  const members=new Map([['123',{id:'123',displayName:'Jan Kowalski',user:{bot:false}}]]);let calls=0;
  const svc={guild:async()=>({members:{fetch:async()=>members}}),applyWebhook:async()=>{calls++;}};
  await ingestWebhookLog(db,m,'guild');await processWebhookLogs(db,svc);await processWebhookLogs(db,svc);
@@ -107,7 +107,7 @@ test('szybkie logi dzielą listę członków, limit odkłada kolejkę bez utraty
  const db={q:(s,p)=>pg.query(s,p),lock:async(k,fn)=>fn(),transaction:fn=>pg.transaction(tx=>fn({query:(s,p)=>tx.query(s,p)}))};
  const members=new Map([['123',{id:'123',displayName:'Jan Kowalski',user:{bot:false}}]]);let fetches=0,actions=0,limited=true;
  const svc={guild:async()=>({members:{cache:members,fetch:async()=>{fetches++;if(limited)throw new Error('Request with opcode 8 was rate limited. Retry after 27 seconds.');return members;}}}),applyWebhook:async()=>{actions++;}};
- const m={id:'a',guildId:'guild',channelId:sourceChannel,webhookId:'hook',embeds:[{title,description:'Sonic Savage zmienił(a) stopień pracownika Jan Kowalski z Pracownik na Starszy Pracownik.'}]};
+ const m={id:'a',guildId:'guild',channelId:sourceChannel,webhookId:'hook',embeds:[{title,description:'Sonic Savage zmienił(a) stopień pracownika Jan Kowalski z Kelner na Starszy kelner.'}]};
  await ingestWebhookLog(db,m,'guild');await ingestWebhookLog(db,{...m,id:'b'},'guild');
  await processWebhookLogs(db,svc);assert.equal(actions,0);assert.equal(fetches,1);assert.equal((await pg.query('SELECT * FROM notifications')).rows.length,0);
  assert.equal((await pg.query("SELECT status FROM imported_webhook_logs WHERE message_id='a'")).rows[0].status,'pending');

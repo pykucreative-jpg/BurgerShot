@@ -20,9 +20,9 @@ let initialized=false,working=false,stopping=false,lastMaintenance=0,lastCourseP
 const syncCommands=async()=>{try{await discord.syncCommands();nextCommandSync=Date.now()+1800000;console.log('Komendy Discord zsynchronizowane.');}catch(e){nextCommandSync=Date.now()+60000;console.error('Synchronizacja komend',e.code||e.name,JSON.stringify(e.rawError?.errors||e.errors||e.message));}};
 const timer=setInterval(async()=>{if(!initialized||!client.isReady()||working)return;working=true;try{
  if(Date.now()>=nextCommandSync)await syncCommands();
- const queued=await queueCourses();
+ const queued=config.legacyBusinessFeatures&&await queueCourses();
  if(queued)await discord.deliveries();
- const rosterDay=deliveryRosterDay();
+ const rosterDay=config.legacyBusinessFeatures?deliveryRosterDay():null;
  if(rosterDay&&rosterDay!==completedDeliveryRosterDay&&Date.now()>=nextDeliveryRosterAttempt){
   try{
    const roster=await queueDeliveryRoster();
@@ -30,21 +30,23 @@ const timer=setInterval(async()=>{if(!initialized||!client.isReady()||working)re
    else{await discord.postDailyDeliveryRoster(roster);await markDailyDeliveryRosterDelivered(db,roster.day);completedDeliveryRosterDay=roster.day;}
   }catch(error){nextDeliveryRosterAttempt=Date.now()+300000;console.error('Losowanie codziennego przydziału',error.code||error.name);}
  }
- if(Date.now()-lastMaintenance>=3000){lastMaintenance=Date.now();if(config.automatedLogActions){await processWebhookLogs(db,svc);await processCourseLogs(db,svc);}else if(config.automatedDismissalLogs)await processWebhookLogs(db,svc,{dismissalsOnly:true});await svc.tickLeaves();await queueRewards(db);await discord.deliveries();}
- if(Date.now()-lastMechanicProofRepair>=300000){lastMechanicProofRepair=Date.now();await discord.repairMechanicProofLayouts();}
+ if(Date.now()-lastMaintenance>=3000){lastMaintenance=Date.now();if(config.automatedLogActions){await processWebhookLogs(db,svc);await processCourseLogs(db,svc);}else if(config.automatedDismissalLogs)await processWebhookLogs(db,svc,{dismissalsOnly:true});if(config.legacyBusinessFeatures){await svc.tickLeaves();await queueRewards(db);}await discord.deliveries();}
+ if(config.legacyBusinessFeatures&&Date.now()-lastMechanicProofRepair>=300000){lastMechanicProofRepair=Date.now();await discord.repairMechanicProofLayouts();}
  if((config.automatedLogActions||config.automatedActivityLogs)&&Date.now()-lastCoursePresence>=30000){lastCoursePresence=Date.now();await svc.refreshCoursePresence();}
 }catch(e){console.error('Zadania cykliczne',e.code||e.name);}finally{working=false;}},1000);
 async function shutdown(code=0){if(stopping)return;stopping=true;clearInterval(timer);httpServer.close();client.destroy();await db.pool.end();process.exit(code);}
 const sundayCourseRecoveryStart=()=>DateTime.now().setZone('Europe/Warsaw').startOf('week').set({hour:21,minute:40,second:0,millisecond:0}).toUTC().toJSDate();
 client.once(Events.ClientReady,async()=>{try{const optional=async(name,work)=>{try{return await work();}catch(e){console.error(`Uruchomienie: ${name}`,e.code||e.name);return null;}};
  await syncCommands();
- await optional('wiadomość na czacie',()=>discord.sendOneOffChatMessage());
- await optional('ogłoszenie współprac',()=>discord.sendCompanyPartnershipAnnouncement());
- await optional('przypomnienia dostaw',()=>discord.ensureDeliveryReminders());
- await optional('układ regulaminu',()=>discord.consolidateCompanyRulesMessage());
- await optional('ogłoszenie regulaminu',()=>discord.sendCompanyRules());
- await optional('grafika regulaminu',()=>discord.repairCompanyRulesGraphic());
- await optional('układ dowodów mechanika',()=>discord.repairMechanicProofLayouts());
+ if(config.legacyBusinessFeatures){
+  await optional('wiadomość na czacie',()=>discord.sendOneOffChatMessage());
+  await optional('ogłoszenie współprac',()=>discord.sendCompanyPartnershipAnnouncement());
+  await optional('przypomnienia dostaw',()=>discord.ensureDeliveryReminders());
+  await optional('układ regulaminu',()=>discord.consolidateCompanyRulesMessage());
+  await optional('ogłoszenie regulaminu',()=>discord.sendCompanyRules());
+  await optional('grafika regulaminu',()=>discord.repairCompanyRulesGraphic());
+  await optional('układ dowodów mechanika',()=>discord.repairMechanicProofLayouts());
+ }
  lastMechanicProofRepair=Date.now();
  if(config.automatedLogActions){const reset=await svc.resetCoursesOnRelease();if(reset.ran)console.log(`Wyzerowano kursy dla ${reset.count} osób po aktualizacji zasad.`);const recovered=await optional('odzyskiwanie kursów',()=>recoverCourseLogsSince(db,client,env.guildId,sundayCourseRecoveryStart()));if(recovered)console.log(`Odzyskano ${recovered} kursów od niedzieli 21:40.`);const retried=await optional('ponowienie kursów',()=>retryFailedCoursesSinceReset(db));if(retried)await optional('przetwarzanie kursów',()=>processCourseLogs(db,svc));}
  await discord.panel();

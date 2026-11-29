@@ -27,7 +27,7 @@ export function tablet(db,svc,card,publish,destination){
    const buttons=actions.map(kind=>new ButtonBuilder().setCustomId(`tablet:action:${owner}:${target}:${kind}`).setLabel(labels[kind]).setStyle(kind==='zwolnij'?ButtonStyle.Danger:ButtonStyle.Secondary));
    components.push(row(...buttons.slice(0,2)),row(...buttons.slice(2,4)),row(buttons[4]));
   }
-  return {embeds:[card({title:'🍔 BURGERSHOT • TABLET ZARZĄDU',description:['━━━━━━━━━━━━━━━━━━━━',status,target?'Wybierz działanie poniżej.':'🔎 Wyszukaj pracownika po nazwie, pseudonimie lub ID.'].filter(Boolean).join('\n\n'),fields})],components};
+  return {embeds:[card({title:'💜 MOORE CLUB • TABLET ZARZĄDU',description:['━━━━━━━━━━━━━━━━━━━━',status,target?'Wybierz działanie poniżej.':'🔎 Wyszukaj pracownika po nazwie, pseudonimie lub ID.'].filter(Boolean).join('\n\n'),fields})],components};
  }
  async function handle(i){
   const opening=i.customId==='tablet:open'||i.customId==='tablet:pick';
@@ -83,7 +83,7 @@ export function tablet(db,svc,card,publish,destination){
  async function panel(client){
   if(!config.tabletChannel)return;
   const channel=await client.channels.fetch(config.tabletChannel);
-  const payload={embeds:[card({title:'🍔 BURGERSHOT',description:'**TABLET ZARZĄDU**\n━━━━━━━━━━━━━━━━━━━━\n\n👤 **Pracownicy** · ⭐ **Oceny** · 📈 **Stanowiska**\n\nOtwórz tablet, wyszukaj pracownika i wybierz działanie.\nTwój ekran obsługi jest prywatny — widzisz go tylko Ty.\n\n━━━━━━━━━━━━━━━━━━━━'})],components:[row(new ButtonBuilder().setCustomId('tablet:open').setLabel('📱 Otwórz tablet').setStyle(ButtonStyle.Primary))]};
+  const payload={embeds:[card({title:'💜 MOORE CLUB',description:'**TABLET ZARZĄDU**\n━━━━━━━━━━━━━━━━━━━━\n\n👤 **Pracownicy** · ⭐ **Oceny** · 📈 **Stanowiska**\n\nOtwórz tablet, wyszukaj pracownika i wybierz działanie.\nTwój ekran obsługi jest prywatny — widzisz go tylko Ty.\n\n━━━━━━━━━━━━━━━━━━━━'})],components:[row(new ButtonBuilder().setCustomId('tablet:open').setLabel('📱 Otwórz tablet').setStyle(ButtonStyle.Primary))]};
   await db.lock('tablet-panel',async()=>{
    const saved=(await db.q("SELECT message_id,channel_id FROM bot_panels WHERE name='tablet'")).rows[0];
    if(saved&&saved.channel_id===channel.id){

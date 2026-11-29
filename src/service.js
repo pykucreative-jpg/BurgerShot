@@ -253,7 +253,7 @@ export function service(db, client, env) {
           await replaceRoles(m,config.ranks.map(r=>r.id),config.ranks[0].id,'BurgerShot: zatrudnienie',steps);
           await m.roles.add(config.employee); steps.push('Nadano rangi pracownicze');
           await db.q(`UPDATE employees SET ic_name=$2,hired_by=$3,hired_by_name=$4,hired_at=now(),rank=$5,status='active' WHERE user_id=$1`,[m.id,name,actor.id,actor.name,config.ranks[0].name]);
-          return {title:'👤 Witamy w BurgerShot!',description:`<@${m.id}> dołącza do naszego zespołu. Miło Cię widzieć! 🍟`,fields:{'🍔 Imię i nazwisko IC':name,'🍔 Stanowisko':'Rekrut','👤 Przyjęcie zatwierdził(a)':`<@${actor.id}>`}};
+          return {title:'👤 Witamy w Moore Club!',description:`<@${m.id}> dołącza do naszego zespołu. Miło Cię widzieć! 💜`,fields:{'👤 Imię i nazwisko IC':name,'💼 Stanowisko':'Rekrut','👤 Przyjęcie zatwierdził(a)':`<@${actor.id}>`}};
         }
         if(kind==='plus') {
           const state=nextPlus(ids);
@@ -365,7 +365,7 @@ export function service(db, client, env) {
           const rank=webhookRanks.find(r=>r.name.toLocaleLowerCase('pl')===event.after.toLocaleLowerCase('pl'));
           if(!rank)throw new UserError('Nieznane stanowisko docelowe.');
           const family=webhookRanks.map(r=>r.id);
-          const fromShift=event.before?.toLocaleLowerCase('pl')==='kierownik zmiany'||m.roles.cache.has('1292911416285728792');
+          const fromShift=['kierownik zmiany','kierownik klubu'].includes(event.before?.toLocaleLowerCase('pl'))||m.roles.cache.has('1292911416285728792');
           if(event.kind==='degrad'&&fromShift&&family.indexOf(rank.id)<family.indexOf('1292911416285728792'))family.push(config.staff);
           await replaceRoles(m,family,rank.id,reason,steps);
           await db.q('UPDATE employees SET rank=$2 WHERE user_id=$1',[m.id,rank.name]);

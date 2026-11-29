@@ -100,20 +100,20 @@ test('zatrudnienie bez imienia zachowuje pseudonim',async t=>{const {run,target}
 test('webhook ustawia dokładny stopień i obsługuje urlop bezterminowy',async t=>{
  const {svc,target,db,members}=await setup(t);
  const apply=(kind,id,extra={})=>svc.applyWebhook({kind,actor:'Sonic Savage',person:'Jan Kowalski',...extra},targetId,id);
- await apply('awans','w1',{before:'Rekrut',after:'Starszy Pracownik'});
+ await apply('awans','w1',{before:'Rekrut',after:'Starszy kelner'});
  assert.ok(target.roles.cache.has(config.ranks[3].id));assert.equal(target.roles.cache.has(config.ranks[0].id),false);
- await assert.rejects(()=>apply('awans','w1',{after:'Specjalista'}),/już obsłużone/);
+ await assert.rejects(()=>apply('awans','w1',{after:'Barman'}),/już obsłużone/);
  target.nickname='Jan Kowalski';target.displayName='Jan Kowalski';
  await apply('urlop','w2');await svc.tickLeaves();
  assert.ok(target.roles.cache.has(config.leave));assert.equal((await db.q('SELECT ends_at FROM leaves')).rows[0].ends_at,null);
  await apply('urlop','w3');await apply('zdejmijurlop','w4');
  assert.equal(target.roles.cache.has(config.leave),false);assert.equal(target.nickname,'Jan Kowalski');
  assert.equal((await apply('zdejmijurlop','w4-repeat')).skipNotice,true);
- await apply('degrad','w5',{before:'Starszy Pracownik',after:'Pracownik'});assert.ok(target.roles.cache.has(config.ranks[2].id));
+ await apply('degrad','w5',{before:'Starszy kelner',after:'Kelner'});assert.ok(target.roles.cache.has(config.ranks[2].id));
  await apply('zwolnij','w6');assert.equal(members.has(targetId),false);
 });
 
-test('degradacja kierownika zmiany odbiera zarząd w komendzie i imporcie',async t=>{
+test('degradacja kierownika klubu odbiera zarząd w komendzie i imporcie',async t=>{
  const {run,svc,target,roles}=await setup(t);
  const shift='1292911416285728792';
  target.roles.cache.clear();await target.roles.add([shift,config.staff,config.employee]);
@@ -124,7 +124,7 @@ test('degradacja kierownika zmiany odbiera zarząd w komendzie i imporcie',async
  await run('degrad');assert.equal(target.roles.cache.has(config.staff),false);assert.equal(target.roles.cache.has(shift),false);assert.ok(target.roles.cache.has(config.ranks[5].id));assert.ok(target.roles.cache.has(config.employee));
  await run('awans');assert.ok(target.roles.cache.has(shift));assert.equal(target.roles.cache.has(config.staff),false);
  await target.roles.add(config.staff);
- await svc.applyWebhook({kind:'degrad',actor:'Sonic Savage',person:'Jan Kowalski',before:'Kierownik Zmiany',after:'Pracownik'},targetId,'shift-demotion');
+ await svc.applyWebhook({kind:'degrad',actor:'Sonic Savage',person:'Jan Kowalski',before:'Kierownik klubu',after:'Kelner'},targetId,'shift-demotion');
  assert.equal(target.roles.cache.has(config.staff),false);assert.equal(target.roles.cache.has(shift),false);assert.ok(target.roles.cache.has(config.ranks[2].id));
  await target.roles.add(config.staff);await run('degrad');assert.ok(target.roles.cache.has(config.staff));
 });
