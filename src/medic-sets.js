@@ -37,7 +37,7 @@ export function medicSets(db,client,svc,card){
   });
   if(all.length>80)lines.push(`… oraz ${all.length-80} kolejnych osób.`);
   const summary=`👥 **${all.length} medyków**  ·  🍟 **${issued} zestawów dzisiaj**  ·  🔴 **${atLimit} limitów wykorzystanych**`;
-  return {embeds:[card({title:'🍔 BURGERSHOT • LISTA MEDYKÓW',description:lines.length?`${summary}\n\n${lines.join('\n')}\n\n🟢 dostępny limit  ·  🔴 limit 5 / 5\nLimit odnawia się codziennie o północy.`:'Brak osób na liście. Zarząd może dodać pierwszą osobę komendą `/lista`.'})]};
+  return {embeds:[card({title:'💜 MOORE CLUB • LISTA MEDYKÓW',description:lines.length?`${summary}\n\n${lines.join('\n')}\n\n🟢 dostępny limit  ·  🔴 limit 5 / 5\nLimit odnawia się codziennie o północy.`:'Brak osób na liście. Zarząd może dodać pierwszą osobę komendą `/lista`.'})]};
  };
  async function panel(){
   await importInitialMedics();

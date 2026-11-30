@@ -50,7 +50,7 @@ const deliveryMessage=({title,description,proof})=>{
 export const mechanicMessage=({description,proof})=>deliveryMessage({title:'🔧 DOSTAWA MECHANIKA',description,proof});
 export const leaveTemplate='🌴 WZÓR URLOPU\n\nKto: imię i nazwisko\nOd kiedy: data i miesiąc\nDo kiedy: data i miesiąc\nPowód:';
 export const shouldSendLeaveTemplate=message=>String(message.channelId)===config.leaveNoticeChannel&&!message.author?.bot&&!message.webhookId;
-export const onboardingTemplate='🍔 **START W BURGERSHOT**\nWyślij: **`.`** • ustaw nick na **imię i nazwisko IC**.\nDołącz do firmowego **OneSide**: [kliknij tutaj](https://discord.gg/rGTUEfSuTE).\n\nPo zatrudnieniu zapoznaj się z kanałami:\n<#1292911416516415589>\n<#1567885754305093672>\n<#1292911416516415592>\n\nDołącz na radio: <#1567476486078730390> 📻';
+export const onboardingTemplate='💜 **START W MOORE CLUB**\nWyślij: **`.`** • ustaw nick na **imię i nazwisko IC**.\nDołącz do firmowego **OneSide**: [kliknij tutaj](https://discord.gg/rGTUEfSuTE).\n\nPo zatrudnieniu zapoznaj się z kanałami:\n<#1292911416516415589>\n<#1567885754305093672>\n<#1292911416516415592>\n\nDołącz na radio: <#1567476486078730390> 📻';
 export const shouldSendOnboardingTemplate=message=>String(message.channelId)===config.onboardingNoticeChannel&&!message.author?.bot&&!message.webhookId;
 export const onboardingMessage=()=>({content:onboardingTemplate,flags:MessageFlags.SuppressEmbeds,allowedMentions:{parse:[]}});
 export const deliveryReminderTemplates={
@@ -65,7 +65,9 @@ const deliveryReminderChannels={zestawy:'1558936138972930150',dostawy:'150233554
 export const deliveryReminderAfterCommand=({commandName,channelId})=>deliveryReminderChannels[commandName]===String(channelId)?deliveryReminderTemplates[String(channelId)]||null:null;
 export const isCurrentDeliveryReminder=(message,content,botId)=>message?.author?.id===botId&&message.content===content;
 export const legacyBusinessCommands=new Set(['lista','zestawy','dostawy','mechanik','pd','taxi','kolo','info','ranking','reset','nagrody','wyplac']);
-export const companyPartnershipAnnouncement='Dzięki współpracy z EMS, LSC i PD rozwijamy BurgerShot oraz zapewniamy ekipie dodatkowe korzyści. 🍔\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**🚑 EMS × BurgerShot**__\n\n• Dostarczamy **100 zestawów dziennie**.\n• Darmowe leczenie u Basi.\n• U pozostałych medyków płacimy tylko **5% kosztów leczenia**.\n• Tańsze apteczki dla firmy.\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**🚗 LSC × BurgerShot**__\n\n• Dostarczamy **210 zestawów tygodniowo**\n*(30 zestawów dziennie).*\n• Otrzymujemy zniżki na FT.\n• Dostęp do dodatków i udogodnień dla pojazdów.\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**🚓 PD × BurgerShot**__\n\n• Dostarczamy **100 zestawów dziennie**.\n• PD opłaca zamówienia.\n• Środki przeznaczamy na konkursy i nagrody dla pracowników.\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**Dzięki tym współpracom możemy dalej rozwijać firmę i organizować więcej nagród dla całej ekipy.**__ ❤️\n\n**Dziękujemy za zaangażowanie!**';
+export const isCourseReminderTitle=title=>['🍔 EKIPA BURGERSHOT — CZAS NA KURSY!','💜 EKIPA MOORE CLUB — CZAS NA KURSY!'].includes(title);
+export const currentNotificationTitle=title=>String(title||'').replace(/burger\s*shot/gi,'Moore Club');
+export const companyPartnershipAnnouncement='Dzięki współpracy z EMS, LSC i PD rozwijamy Moore Club oraz zapewniamy ekipie dodatkowe korzyści. 🍔\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**🚑 EMS × Moore Club**__\n\n• Dostarczamy **100 zestawów dziennie**.\n• Darmowe leczenie u Basi.\n• U pozostałych medyków płacimy tylko **5% kosztów leczenia**.\n• Tańsze apteczki dla firmy.\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**🚗 LSC × Moore Club**__\n\n• Dostarczamy **210 zestawów tygodniowo**\n*(30 zestawów dziennie).*\n• Otrzymujemy zniżki na FT.\n• Dostęp do dodatków i udogodnień dla pojazdów.\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**🚓 PD × Moore Club**__\n\n• Dostarczamy **100 zestawów dziennie**.\n• PD opłaca zamówienia.\n• Środki przeznaczamy na konkursy i nagrody dla pracowników.\n\n━━━━━━━━━━━━━━━━━━━━\n\n__**Dzięki tym współpracom możemy dalej rozwijać firmę i organizować więcej nagród dla całej ekipy.**__ ❤️\n\n**Dziękujemy za zaangażowanie!**';
 export const companyPartnershipMessage=()=>({embeds:[card({title:'📢 WSPÓŁPRACE FIRMOWE',description:companyPartnershipAnnouncement})],allowedMentions:{parse:[]}});
 export const companyRulesFields=[
  ['📌 ZARZĄD I ODPOWIEDZIALNOŚĆ • 1–4','**1. Odpowiedzialność zarządu**\nZarząd reaguje na niewłaściwe zachowanie pracowników. Pracownicy są wizytówką firmy, dlatego zarząd odpowiada za swój personel, jego dobór oraz bieżące monitorowanie pracy.\n\n**2. Składki firmowe**\nWłaściciel terminowo opłaca cotygodniowe składki wymagane przez Opiekuna Firm. Brak wpłaty w wyznaczonym terminie może skutkować zamknięciem firmy.\n\n**3. Reakcja na naruszenia**\nOpiekunowie Firm mogą nakładać kary finansowe za łamanie regulaminu oraz odebrać firmę przy braku odpowiedniej reakcji zarządu. Firma może zostać odebrana także wtedy, gdy działa nieaktywnie lub nie prowadzi działalności.\n\n**4. Aktywny zarząd**\nKażda firma musi posiadać aktywny zarząd odpowiedzialny za prawidłowe funkcjonowanie, porządek i dyscyplinę wśród pracowników.'],
@@ -76,7 +78,7 @@ export const companyRulesFields=[
 ];
 export const companyRulesMessage=()=>({files:[{attachment:companyRulesGraphicPath,name:'regulamin-burgershot.jpg'}],allowedMentions:{parse:[]}});
 export const commandPreviews=()=>[
- ['zatrudnij','🍔 Witamy w BurgerShot!','@Pracownik dołącza do naszego zespołu. Miło Cię widzieć! 🍟'],['plus','🌟 Dobra robota!','@Pracownik, dziękujemy za zaangażowanie! 🤍'],['minus','⚠️ Ostrzeżenie pracownicze','@Pracownik otrzymuje minus. Drugi minus oznacza zwolnienie i usunięcie z serwera.'],['awans','✨ Pora na kolejny krok!','@Pracownik awansuje. Gratulujemy! 🍔'],['degrad','📋 Zmiana stanowiska','@Pracownik przechodzi na niższe stanowisko.'],['zwolnij','📋 Zakończenie współpracy','Jan Kowalski został(a) zwolniony/a. Odebrano rangi i usunięto osobę z serwera.'],['urlop','🌴 Czas na odpoczynek!','@Pracownik, Twój urlop został zatwierdzony. Odpocznij i wracaj z nową energią! ☀️'],['zdejmijurlop','🌸 Witamy z powrotem!','@Pracownik, Twój urlop został zakończony ręcznie. Zapraszamy do pracy! 🍟'],['urlopy','🌴 Urlopy aktualnie','Osoby na urlopie — 2\n\n1. @Pracownik — do 15.11.2026, 14:00\n2. @Pracownik — bezterminowo'],['kolo','🎡 Losowanie nagrody za kursy','@Pracownik zakręca kołem…\n🎁 Wylosowano: Aparat'],['info','📚 Kursy w tym tygodniu','Łącznie — 55\n\nPoniedziałek — 55\nWtorek — 0\nŚroda — 0'],['ranking','🏆 Ranking kursów','1. @Pracownik — 21 kursów\n2. @Pracownik — 10 kursów'],['wyplac','💰 Wypłata nagród','Wybrano nagrodę do wypłaty dla pracownika.'],['reset','↺ Kursy wyzerowane','Wyzerowano kursy. Dostępne losowania i historia nagród pozostały bez zmian.'],['nagrody','💰 Nagrody BurgerShot','Lista nagród oczekujących na wypłatę.'],['lista','🍔 Lista medyków','🟢 01. Alejandro Restrepo · 0 / 5'],['zestawy','🍟 Wydano zestawy','Medyk: Alejandro Restrepo\nWydano: 1 zestaw\nDzisiaj: 1 / 5'],['dostawy','🍔 Dostawa medyczna','Kto dostarczył: @Zarząd\nKto pomógł: @Pracownik\nKto odebrał: Alejandro Restrepo\nData: 13.10.2026, 18:42'],['taxi','🚕 Dostawa Taxi','Kto dostarczył: @Pracownik\nKto pomógł: @Pracownik\nDostarczono do: Lodówka\nData: 13.10.2026, 18:42'],['mechanik','🔧 Dostawa mechanika','Kto dostarczył: @Pracownik\nDostarczono: 12\nPozostało: 198 / 210']
+ ['zatrudnij','💜 Witamy w Moore Club!','@Pracownik dołącza do naszego zespołu. Miło Cię widzieć! 🍟'],['plus','🌟 Dobra robota!','@Pracownik, dziękujemy za zaangażowanie! 🤍'],['minus','⚠️ Ostrzeżenie pracownicze','@Pracownik otrzymuje minus. Drugi minus oznacza zwolnienie i usunięcie z serwera.'],['awans','✨ Pora na kolejny krok!','@Pracownik awansuje. Gratulujemy! 🍔'],['degrad','📋 Zmiana stanowiska','@Pracownik przechodzi na niższe stanowisko.'],['zwolnij','📋 Zakończenie współpracy','Jan Kowalski został(a) zwolniony/a. Odebrano rangi i usunięto osobę z serwera.'],['urlop','🌴 Czas na odpoczynek!','@Pracownik, Twój urlop został zatwierdzony. Odpocznij i wracaj z nową energią! ☀️'],['zdejmijurlop','🌸 Witamy z powrotem!','@Pracownik, Twój urlop został zakończony ręcznie. Zapraszamy do pracy! 🍟'],['urlopy','🌴 Urlopy aktualnie','Osoby na urlopie — 2\n\n1. @Pracownik — do 15.11.2026, 14:00\n2. @Pracownik — bezterminowo'],['kolo','🎡 Losowanie nagrody za kursy','@Pracownik zakręca kołem…\n🎁 Wylosowano: Aparat'],['info','📚 Kursy w tym tygodniu','Łącznie — 55\n\nPoniedziałek — 55\nWtorek — 0\nŚroda — 0'],['ranking','🏆 Ranking kursów','1. @Pracownik — 21 kursów\n2. @Pracownik — 10 kursów'],['wyplac','💰 Wypłata nagród','Wybrano nagrodę do wypłaty dla pracownika.'],['reset','↺ Kursy wyzerowane','Wyzerowano kursy. Dostępne losowania i historia nagród pozostały bez zmian.'],['nagrody','💰 Nagrody Moore Club','Lista nagród oczekujących na wypłatę.'],['lista','🍔 Lista medyków','🟢 01. Alejandro Restrepo · 0 / 5'],['zestawy','🍟 Wydano zestawy','Medyk: Alejandro Restrepo\nWydano: 1 zestaw\nDzisiaj: 1 / 5'],['dostawy','🍔 Dostawa medyczna','Kto dostarczył: @Zarząd\nKto pomógł: @Pracownik\nKto odebrał: Alejandro Restrepo\nData: 13.10.2026, 18:42'],['taxi','🚕 Dostawa Taxi','Kto dostarczył: @Pracownik\nKto pomógł: @Pracownik\nDostarczono do: Lodówka\nData: 13.10.2026, 18:42'],['mechanik','🔧 Dostawa mechanika','Kto dostarczył: @Pracownik\nDostarczono: 12\nPozostało: 198 / 210']
 ].map(([command,title,description])=>card({title:`/${command} • ${title}`,description:`**Podgląd powiadomienia z komendy /${command}**\n\n${description}`,art:['plus','minus','urlop','zwolnij'].includes(command)?command:undefined}));
 function builtInCommands(hidden=false){
  const base=(name)=>new SlashCommandBuilder().setName(name).setDescription(labels[name]).setDMPermission(false).addUserOption(o=>o.setName('osoba').setDescription('Pracownik').setRequired(true));
@@ -148,7 +150,7 @@ export function bot(db,client,svc,env){
   if(!channel?.isTextBased?.()||!channel.messages?.fetch)return;
   const messages=await channel.messages.fetch({limit:50});
   for(const message of messages.values()){
-   if(message.author?.id!==client.user?.id||!message.content?.startsWith('🍔 **START W BURGERSHOT**')||!message.embeds.length)continue;
+   if(message.author?.id!==client.user?.id||!['🍔 **START W BURGERSHOT**','💜 **START W MOORE CLUB**'].some(prefix=>message.content?.startsWith(prefix))||!message.embeds.length)continue;
    await message.suppressEmbeds(true);
   }
  };
@@ -171,7 +173,7 @@ export function bot(db,client,svc,env){
  const ensureDeliveryReminders=async()=>{
   let sent=0;
   for(const [channelId,content] of Object.entries(deliveryReminderTemplates)){
-   const marker=`delivery-reminder-seed-2026-11-22:${channelId}`;
+   const marker=`delivery-reminder-seed-moore-club-2026-11-30:${channelId}`;
    if((await db.q('SELECT 1 FROM bot_settings WHERE key=$1',[marker])).rows.length)continue;
    try{
     const channel=await client.channels.fetch(channelId);
@@ -298,14 +300,16 @@ export function bot(db,client,svc,env){
       } catch(err) { console.error('Nie wysłano logu',l.id,err.code||err.name); break; }
     }
     const pending=(await db.q(`SELECT * FROM notifications WHERE delivered=false
+      AND NOT (channel_id=$2 AND title='🍔 EKIPA BURGERSHOT — CZAS NA KURSY!')
       AND ($1::boolean OR (reward_cutoff IS NULL AND NOT (channel_id=$2 AND title='🍔 EKIPA BURGERSHOT — CZAS NA KURSY!') AND NOT (channel_id=ANY($3::text[]))))
       ORDER BY id LIMIT 25`,[Boolean(config.legacyBusinessFeatures),config.courseChannel,[config.medicSetsChannel,config.medicListChannel,config.deliveriesChannel,config.taxiDeliveriesChannel,'1564015815081070662','1566566813469376512']])).rows;
     for(const n of pending) {
       try {
         const channel=await client.channels.fetch(n.channel_id);
-        const payload=n.reward_cutoff?await rewardMessage(n.reward_cutoff,n.reward_page,n.title):{embeds:[card({title:n.title,description:n.body,art:n.art})],components:[]};
+        const title=currentNotificationTitle(n.title);
+        const payload=n.reward_cutoff?await rewardMessage(n.reward_cutoff,n.reward_page,title):{embeds:[card({title,description:currentNotificationTitle(n.body),art:n.art})],components:[]};
         const isErrorChannel=n.channel_id===config.logs&&/błąd|nie wykonano|nie zapisano/i.test(n.title||'');
-        const isCourseReminder=n.channel_id===config.courseChannel&&n.title==='🍔 EKIPA BURGERSHOT — CZAS NA KURSY!';
+        const isCourseReminder=n.channel_id===config.courseChannel&&isCourseReminderTitle(n.title);
         const mentions=[...new Set([n.role_id&&!isCourseReminder?`<@&${n.role_id}>`:null,n.user_id?`<@${n.user_id}>`:null,isErrorChannel?`<@${config.errorAdmin}>`:null].filter(Boolean))];
         const users=[...new Set([...(n.user_id?[n.user_id]:[]),...(isErrorChannel?[config.errorAdmin]:[])])];
         await channel.send({...payload,content:mentions.join(' ')||undefined,allowedMentions:{roles:n.role_id&&!isCourseReminder?[n.role_id]:[],users,parse:[]}});
@@ -317,7 +321,7 @@ export function bot(db,client,svc,env){
 
  async function coursePanel(){
   const channel=await client.channels.fetch(config.coursePanelChannel);
-  const payload={embeds:[card({title:'🎡 BURGERSHOT • KURSY I NAGRODY',description:'━━━━━━━━━━━━━━━━━━━━\n\n🎟️ Co **20 kursów** otrzymujesz jedno losowanie.\n👔 Każda osoba korzysta z własnych, zdobytych losowań.\n💰 Nagrody wypłaca Zarząd **w niedzielę**.\n\nKliknij przycisk — każdą odpowiedź zobaczysz **wyłącznie Ty**.\n\n━━━━━━━━━━━━━━━━━━━━'})],components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('course:profile').setLabel('👤 Mój profil').setStyle(ButtonStyle.Secondary),new ButtonBuilder().setCustomId('course:status').setLabel('📚 Mój postęp').setStyle(ButtonStyle.Secondary),new ButtonBuilder().setCustomId('course:spin').setLabel('🎡 Zakręć kołem').setStyle(ButtonStyle.Primary))]};
+  const payload={embeds:[card({title:'🎡 MOORE CLUB • KURSY I NAGRODY',description:'━━━━━━━━━━━━━━━━━━━━\n\n🎟️ Co **20 kursów** otrzymujesz jedno losowanie.\n👔 Każda osoba korzysta z własnych, zdobytych losowań.\n💰 Nagrody wypłaca Zarząd **w niedzielę**.\n\nKliknij przycisk — każdą odpowiedź zobaczysz **wyłącznie Ty**.\n\n━━━━━━━━━━━━━━━━━━━━'})],components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('course:profile').setLabel('👤 Mój profil').setStyle(ButtonStyle.Secondary),new ButtonBuilder().setCustomId('course:status').setLabel('📚 Mój postęp').setStyle(ButtonStyle.Secondary),new ButtonBuilder().setCustomId('course:spin').setLabel('🎡 Zakręć kołem').setStyle(ButtonStyle.Primary))]};
   await db.lock('course-panel',async()=>{
    const saved=(await db.q("SELECT message_id,channel_id FROM bot_panels WHERE name='course-wheel'")).rows[0];
    if(saved&&saved.channel_id===channel.id){try{const message=await channel.messages.fetch(saved.message_id);await message.edit(payload);return;}catch(err){if(err.code!==10008)throw err;}}
@@ -335,7 +339,7 @@ export function bot(db,client,svc,env){
     const [, , timestamp,page]=i.customId.split(':');
     const cutoff=new Date(Number(timestamp)).toISOString(),result=await payReward(db,{cutoff,logId:i.values[0],actorId:i.user.id});
     if(!result.paid){await i.followUp({flags:MessageFlags.Ephemeral,content:'Ta nagroda została już rozliczona.'});}
-    const title=i.message.embeds[0]?.title||'💰 BurgerShot • Nagrody';
+    const title=currentNotificationTitle(i.message.embeds[0]?.title||'💰 Moore Club • Nagrody');
     await i.editReply(await rewardMessage(cutoff,Number(page),title));
    }catch(err){if(!i.deferred)await i.reply({flags:MessageFlags.Ephemeral,content:err instanceof UserError?err.message:'Nie udało się rozliczyć nagrody.'}).catch(()=>{});else console.error('Rozliczenie nagrody',err.code||err.name);}
    return;
@@ -352,7 +356,7 @@ export function bot(db,client,svc,env){
     if(i.customId==='course:profile'){
      const result=await svc.personalProfile(i.user.id),e=result.employee,c=result.courses;
      const leave=result.leave?(result.leave.ends_at?`🌴 Do ${formatDate(result.leave.ends_at)}`:'🌴 Urlop bezterminowy'):'✅ Na zmianie';
-     await i.reply({flags:MessageFlags.Ephemeral,embeds:[card({title:'👤 MÓJ PROFIL • BURGERSHOT',description:'Ten podgląd widzisz tylko Ty.',fields:{'🍟 Stanowisko':e.rank||'Nie ustawiono','⭐ Plusy / ⚠️ Minusy':`${e.plus_count}/5 • ${e.minus_count}/2`,'📚 Kursy #4':String(c.courses_completed),'🎡 Dostępne losowania':String(c.spins_available),'🌴 Status':leave,'👤 Zatrudnił(a)':e.hired_by_name||'Brak danych'}})]});
+     await i.reply({flags:MessageFlags.Ephemeral,embeds:[card({title:'👤 MÓJ PROFIL • MOORE CLUB',description:'Ten podgląd widzisz tylko Ty.',fields:{'🍟 Stanowisko':e.rank||'Nie ustawiono','⭐ Plusy / ⚠️ Minusy':`${e.plus_count}/5 • ${e.minus_count}/2`,'📚 Kursy #4':String(c.courses_completed),'🎡 Dostępne losowania':String(c.spins_available),'🌴 Status':leave,'👤 Zatrudnił(a)':e.hired_by_name||'Brak danych'}})]});
     }else if(i.customId==='course:status'){
      const result=await svc.courseStatus(i.user.id);
       await i.reply({flags:MessageFlags.Ephemeral,embeds:[card({title:'📚 MÓJ POSTĘP KURSÓW',description:'Ten podgląd widzisz tylko Ty.',fields:{'🚗 Zaliczone Kursy #4':String(result.courses),'🎡 Dostępne losowania':String(result.spins),'📈 Do kolejnego losowania':`${result.remaining} kursów`}})]});
@@ -420,7 +424,7 @@ export function bot(db,client,svc,env){
    if(i.commandName==='zestawy'){
     if(i.channelId!==config.medicSetsChannel)throw new UserError('Komendy /zestawy używaj wyłącznie na wyznaczonym kanale zestawów.');
     const result=await medicSetManager.issue(i.user.id,i.options.getString('osoba',true),i.options.getInteger('ilosc',true));
-    await i.reply({embeds:[card({title:'🍟 BURGERSHOT • WYDANO ZESTAWY',description:`👤 **Medyk:** ${result.medic.full_name}\n🍟 **Wydano:** ${result.amount} zestawy\n📊 **Dzisiaj:** ${result.total} / 5\n👤 **Wydał(a):** ${result.issuer}`})]});await sendDeliveryReminderAfterCommand(i);return;
+    await i.reply({embeds:[card({title:'🍟 MOORE CLUB • WYDANO ZESTAWY',description:`👤 **Medyk:** ${result.medic.full_name}\n🍟 **Wydano:** ${result.amount} zestawy\n📊 **Dzisiaj:** ${result.total} / 5\n👤 **Wydał(a):** ${result.issuer}`})]});await sendDeliveryReminderAfterCommand(i);return;
    }
    if(i.commandName==='mechanik'){
     const proof=i.options.getAttachment('dowod'),recipient=i.options.getString('odebral');

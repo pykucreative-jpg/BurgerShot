@@ -1,6 +1,6 @@
 export const config={
  automatedLogActions:false,
- legacyBusinessFeatures:false,
+ legacyBusinessFeatures:true,
  automatedDismissalLogs:false,dismissalLogChannel:'1519475366144770050',
  automatedActivityLogs:false,activityLogChannel:'1561815392383410196',
  tabletChannel:'1502336969605251102',courseChannel:'1502336289339478138',dailyDeliveryRosterChannel:'1574443214318997646',coursePanelChannel:'1555666755886784523',bingoPanelChannel:'1558700010462388254',bingoCategory:'1558704387487170640',bingoArchiveChannel:'1529899693973307606',medicSetsChannel:'1558936138972930150',medicListChannel:'1522278726119850154',deliveriesChannel:'1502335541537145005',taxiDeliveriesChannel:'1574095813129539584',leaveNoticeChannel:'1502336468016828567', actionChannels:{plus:'1502335672361549874',minus:'1502335801143464076',awans:'1502335910220533830',degrad:'1502336014834860142',zwolnij:'1502336111446462717'},
@@ -17,7 +17,7 @@ export const labels={zatrudnij:'🍔 Zatrudnienie',plus:'⭐ Plus',minus:'⚠️
 export function environment(env=process.env){
  for(const key of ['DISCORD_TOKEN','DISCORD_CLIENT_ID','DISCORD_GUILD_ID','DATABASE_URL'])if(!env[key])throw new Error('Uzupełnij zmienną '+key);
  for(const key of ['DISCORD_CLIENT_ID','DISCORD_GUILD_ID'])if(!/^\d{17,20}$/.test(env[key]))throw new Error('Nieprawidłowe '+key);
- if(env.DISCORD_GUILD_ID!=='1292911416248111247')throw new Error('To konfiguracja serwera BurgerShot. Sprawdź DISCORD_GUILD_ID.');
+ if(env.DISCORD_GUILD_ID!=='1292911416248111247')throw new Error('To konfiguracja serwera Moore Club. Sprawdź DISCORD_GUILD_ID.');
  const production=env.NODE_ENV==='production'||Boolean(env.RAILWAY_ENVIRONMENT_ID);
  const publicUrl=env.PUBLIC_URL?.replace(/\/$/,'')||(env.RAILWAY_PUBLIC_DOMAIN?'https://'+env.RAILWAY_PUBLIC_DOMAIN:'');
  if(publicUrl){const u=new URL(publicUrl);if(u.origin!==publicUrl||(production&&u.protocol!=='https:'))throw new Error('PUBLIC_URL musi być samym adresem HTTPS bez ścieżki.');}

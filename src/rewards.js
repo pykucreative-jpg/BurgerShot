@@ -36,7 +36,7 @@ export async function previewRewards(db,page=1){
   const rows=await pendingRewards(db),listEntries=rows.map(entry),pages=Math.max(1,Math.ceil(listEntries.length/40));
   page=Math.max(1,Math.min(page,pages));
   const list=listEntries.slice((page-1)*40,page*40).map((item,index)=>`${(page-1)*40+index+1}. ${item.text}`).join('\n');
-  return {title:'💰 BurgerShot • Podgląd nagród',description:rows.length?`**${summary(rows)}**\n\n${list}\n\nStrona **${page}/${pages}**. Kolejna: /nagrody strona:${Math.min(page+1,pages)}\nNagrody wypłaca Zarząd w niedzielę. Lista obejmuje nagrody za 5/5 oraz nagrody wylosowane na kole.`:'Brak nagród oczekujących na rozliczenie.'};
+  return {title:'💰 Moore Club • Podgląd nagród',description:rows.length?`**${summary(rows)}**\n\n${list}\n\nStrona **${page}/${pages}**. Kolejna: /nagrody strona:${Math.min(page+1,pages)}\nNagrody wypłaca Zarząd w niedzielę. Lista obejmuje nagrody za 5/5 oraz nagrody wylosowane na kole.`:'Brak nagród oczekujących na rozliczenie.'};
 }
 
 export async function rewardReport(db,cutoff,page=0){
@@ -86,7 +86,7 @@ export async function queueRewards(db,now=new Date()) {
     for(const row of rows)await tx.query('INSERT INTO reported_rewards(log_id,cutoff) VALUES($1,$2)',[row.id,cutoff]);
     for(let i=0;i<listEntries.length;i+=25) {
       const body=`**${summary(rows)}**\n\n${listEntries.slice(i,i+25).map((item,index)=>`${i+index+1}. ${item.text}`).join('\n')}\n\nWybierz nagrodę po jej wypłacie. Każde kliknięcie rozlicza wyłącznie jedną pozycję.`;
-      await tx.query('INSERT INTO notifications(channel_id,title,body,role_id,reward_cutoff,reward_page) VALUES($1,$2,$3,$4,$5,$6)',[config.logs,`💰 BurgerShot • Nagrody • ${date}`,body,i===0?config.staff:null,cutoff.toISOString(),i/25]);
+      await tx.query('INSERT INTO notifications(channel_id,title,body,role_id,reward_cutoff,reward_page) VALUES($1,$2,$3,$4,$5,$6)',[config.logs,`💰 Moore Club • Nagrody • ${date}`,body,i===0?config.staff:null,cutoff.toISOString(),i/25]);
     }
   }));
 }

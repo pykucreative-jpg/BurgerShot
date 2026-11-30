@@ -197,7 +197,7 @@ export function service(db, client, env) {
       const current=(await db.q('SELECT deliveries FROM delivery_progress WHERE user_id=$1',[targetId])).rows[0]?.deliveries||0;
       if(duplicate)return {userId:targetId,count:Number(current),bonus:false,duplicate:true};
       const count=Number(current)>=5?1:Number(current)+1;
-      await replaceRoles(m,config.deliveryProgress,config.deliveryProgress[count-1],'BurgerShot: pomoc przy dostawie');
+      await replaceRoles(m,config.deliveryProgress,config.deliveryProgress[count-1],'Moore Club: pomoc przy dostawie');
       await db.transaction(async tx=>{
         await tx.query('INSERT INTO delivery_events(request_id,user_id) VALUES($1,$2)',[requestId,targetId]);
         await tx.query(`INSERT INTO delivery_progress(user_id,deliveries,updated_at) VALUES($1,$2,now())
@@ -249,8 +249,8 @@ export function service(db, client, env) {
           const name=icName?text(icName,32):m.displayName;
           if(e.hired_at&&e.status==='active') throw new UserError('Ta osoba jest już zatrudniona. Użyj awansu lub degradacji.');
           await checkRoles(m,[config.employee,...config.ranks.filter(r=>ids.includes(r.id)).map(r=>r.id),config.ranks[0].id]);
-          if(icName) {await m.setNickname(name,'BurgerShot: zatrudnienie'); steps.push('Ustawiono pseudonim');}
-          await replaceRoles(m,config.ranks.map(r=>r.id),config.ranks[0].id,'BurgerShot: zatrudnienie',steps);
+          if(icName) {await m.setNickname(name,'Moore Club: zatrudnienie'); steps.push('Ustawiono pseudonim');}
+          await replaceRoles(m,config.ranks.map(r=>r.id),config.ranks[0].id,'Moore Club: zatrudnienie',steps);
           await m.roles.add(config.employee); steps.push('Nadano rangi pracownicze');
           await db.q(`UPDATE employees SET ic_name=$2,hired_by=$3,hired_by_name=$4,hired_at=now(),rank=$5,status='active' WHERE user_id=$1`,[m.id,name,actor.id,actor.name,config.ranks[0].name]);
           return {title:'👤 Witamy w Moore Club!',description:`<@${m.id}> dołącza do naszego zespołu. Miło Cię widzieć! 💜`,fields:{'👤 Imię i nazwisko IC':name,'💼 Stanowisko':'Rekrut','👤 Przyjęcie zatwierdził(a)':`<@${actor.id}>`}};
@@ -312,7 +312,7 @@ export function service(db, client, env) {
       if(l.applied_nick)await db.q("UPDATE leaves SET status='starting' WHERE id=$1",[l.id]);
       else await db.q("UPDATE leaves SET status='starting',old_nick=$2,applied_nick=$3 WHERE id=$1",[l.id,m.nickname,nick]);
     }
-    await m.roles.add(config.leave,'BurgerShot: urlop'); steps.push('Nadano rangę urlopową');
+    await m.roles.add(config.leave,'Moore Club: urlop'); steps.push('Nadano rangę urlopową');
     await m.setNickname(nick); steps.push('Ustawiono dopisek urlop');
     await db.q("UPDATE leaves SET status='active',error=NULL,retry_at=NULL WHERE id=$1",[l.id]);
   }
