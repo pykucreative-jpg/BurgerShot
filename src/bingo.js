@@ -1,4 +1,4 @@
-import {ActionRowBuilder,AttachmentBuilder,ButtonBuilder,ButtonStyle,ChannelType,MessageFlags,PermissionFlagsBits} from 'discord.js';
+import {ActionRowBuilder,AttachmentBuilder,ButtonBuilder,ButtonStyle,ChannelType,MessageFlags,PermissionFlagsBits,OverwriteType} from 'discord.js';
 import {config} from './config.js';
 import {UserError,formatDate} from './domain.js';
 
@@ -26,22 +26,22 @@ export function bingo(db,client,svc,card){
    const existing=(await db.q("SELECT channel_id FROM bingo_tickets WHERE user_id=$1 AND status='open'",[i.user.id])).rows[0];
    if(existing){
     try{const channel=await client.channels.fetch(existing.channel_id);return {existing:true,channel};}
-    catch{await db.q("UPDATE bingo_tickets SET status='closed',closed_at=now() WHERE user_id=$1 AND status='open'",[i.user.id]);}
+    catch(err){if(Number(err.code)!==10003)throw err;await db.q("UPDATE bingo_tickets SET status='closed',closed_at=now() WHERE user_id=$1 AND status='open'",[i.user.id]);}
    }
    const guild=await svc.guild();
    const topic=`Moore Club Bingo · zgłoszenie ${i.user.id}`;
    const acceptedTopics=new Set([topic,`BurgerShot Bingo · zgłoszenie ${i.user.id}`]);
-   const orphan=[...(await guild.channels.fetch()).values()].find(channel=>channel.parentId===config.bingoCategory&&acceptedTopics.has(channel.topic));
+   const orphan=[...(await guild.channels.fetch()).values()].find(channel=>channel?.parentId===config.bingoCategory&&acceptedTopics.has(channel.topic));
    if(orphan){
     await orphan.send(ticketPayload(i.user.id));
     await db.q("INSERT INTO bingo_tickets(user_id,channel_id,status) VALUES($1,$2,'open') ON CONFLICT(channel_id) DO NOTHING",[i.user.id,orphan.id]);
     return {existing:false,channel:orphan};
    }
    const channel=await guild.channels.create({name:ticketName(member.displayName),topic,type:ChannelType.GuildText,parent:config.bingoCategory,permissionOverwrites:[
-    {id:guild.roles.everyone.id,deny:[PermissionFlagsBits.ViewChannel]},
-    {id:client.user.id,allow:access},
-    {id:i.user.id,allow:access},
-    {id:config.staff,allow:access}
+    {id:guild.id,type:OverwriteType.Role,deny:[PermissionFlagsBits.ViewChannel]},
+    {id:client.user.id,type:OverwriteType.Member,allow:access},
+    {id:i.user.id,type:OverwriteType.Member,allow:access},
+    {id:config.staff,type:OverwriteType.Role,allow:access}
    ]});
    await channel.send(ticketPayload(i.user.id));
    await db.q("INSERT INTO bingo_tickets(user_id,channel_id,status) VALUES($1,$2,'open')",[i.user.id,channel.id]);
@@ -92,7 +92,7 @@ export function bingo(db,client,svc,card){
   }catch(err){
    console.error('Bingo ticket',err.code||err.name,err.message||'brak opisu');
    await reportFailure(i,err).catch(logError=>console.error('Bingo log błędu',logError.code||logError.name));
-   const message=err instanceof UserError?err.message:[50001,50013].includes(err.code)?'Bot nie może utworzyć kanału w kategorii Bingo. Nadaj mu tam: Wyświetlanie kanału oraz Zarządzanie kanałami.':err.code==='42P01'?'Baza danych bota nie została jeszcze zaktualizowana. Poczekaj na ponowne uruchomienie usługi.':`Nie udało się obsłużyć zgłoszenia Bingo (kod ${err.code||'nieznany'}).`;
+   const message=err instanceof UserError?err.message:[50001,50013].includes(err.code)?'Bot nie może utworzyć kanału w kategorii Bingo. Nadaj mu tam: Wyświetlanie kanału oraz Zarządzanie kanałami.':err.code==='42P01'?'Baza danych bota nie została jeszcze zaktualizowana. Poczekaj na ponowne uruchomienie usługi.':`Nie udało się obsłużyć zgłoszenia Bingo (kod ${err.code||err.name||'nieznany'}).`;
    if(i.deferred)await i.editReply(message).catch(()=>{});else await i.reply({flags:MessageFlags.Ephemeral,content:message}).catch(()=>{});
   }
   return true;
