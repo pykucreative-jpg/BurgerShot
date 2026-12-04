@@ -518,6 +518,7 @@ export function bot(db,client,svc,env){
   await optionalPanel('plakietek',()=>badgeGenerator.panel());
   if(config.legacyBusinessFeatures)await optionalPanel('kursów i nagród',()=>coursePanel());
   await optionalPanel('Bingo',()=>bingoTickets.panel());
+  await optionalPanel('plansze Bingo',()=>bingoTickets.ensureBoards());
   if(config.legacyBusinessFeatures)await optionalPanel('lista medyków',()=>medicSetManager.panel());
   await optionalPanel('instrukcji startowej',()=>suppressOnboardingInviteEmbeds());
  }};

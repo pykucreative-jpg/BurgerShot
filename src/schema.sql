@@ -73,6 +73,15 @@ ALTER TABLE bingo_tickets ADD COLUMN IF NOT EXISTS archive_channel_id text;
 ALTER TABLE bingo_tickets ADD COLUMN IF NOT EXISTS archive_message_id text;
 ALTER TABLE bingo_tickets ADD COLUMN IF NOT EXISTS archive_url text;
 
+CREATE TABLE IF NOT EXISTS bingo_completed_tasks (
+ event_key text NOT NULL,
+ user_id text NOT NULL,
+ task_number integer NOT NULL CHECK(task_number BETWEEN 1 AND 15),
+ approved_by text NOT NULL,
+ approved_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(event_key,user_id,task_number)
+);
+
 CREATE TABLE IF NOT EXISTS medics (
  id bigserial PRIMARY KEY, full_name text NOT NULL UNIQUE, created_at timestamptz NOT NULL DEFAULT now()
 );
